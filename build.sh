@@ -1,17 +1,18 @@
 #!/bin/sh
 # Builds doom.tiger for the microSD card. Needs what the firmware needs, and git and
 # Python. Downloads rp2040-doom and pico-extras into the build folder.
-# Uses the headers of the firmware in GameTiger, by default next to this repository.
+# Uses the headers of the firmware of GameTiger, which has this repository in apps/doom.
 # Usage: PICO_SDK_PATH=... [GAMETIGER_PATH=...] build.sh [build folder]
 set -e
 cd "$(dirname "$0")"
 HERE=$PWD
 BUILD=${1:-$HERE/build}
 : "${PICO_SDK_PATH:?Set this to the folder of the Pico SDK}"
-FIRMWARE=${GAMETIGER_PATH:-$HERE/../GameTiger}/firmware
+FIRMWARE=${GAMETIGER_PATH:-$HERE/../..}/firmware
 if [ ! -f "$FIRMWARE/src/engine/applink.h" ]; then
-    echo "There is no GameTiger firmware in $FIRMWARE. Clone https://github.com/codetiger/GameTiger" >&2
-    echo "next to this repository, or set GAMETIGER_PATH to it." >&2
+    echo "There is no GameTiger firmware in $FIRMWARE. Build Doom in apps/doom of GameTiger:" >&2
+    echo "git clone --recurse-submodules https://github.com/codetiger/GameTiger" >&2
+    echo "Or set GAMETIGER_PATH to a copy of GameTiger." >&2
     exit 1
 fi
 FIRMWARE=$(cd "$FIRMWARE" && pwd)

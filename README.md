@@ -22,16 +22,16 @@ Saved games stay in the flash of the console, in a part that nothing else uses. 
 
 ## Building
 
-The build uses three headers of the [GameTiger](https://github.com/codetiger/GameTiger) firmware: its board, `board_config.h` and `applink.h`. So clone GameTiger next to this repository, or set `GAMETIGER_PATH` to it. It also needs what the firmware needs, see its [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
+This repository is a submodule of [GameTiger](https://github.com/codetiger/GameTiger), in `apps/doom`, and you build `doom.tiger` there. The build uses three headers of the firmware: its board, `board_config.h` and `applink.h`. It needs what the firmware needs, see the [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
 
 ```sh
-git clone https://github.com/codetiger/GameTiger
-git clone https://github.com/GameTiger-console/doom
+git clone --recurse-submodules https://github.com/codetiger/GameTiger   # Or in a clone: git submodule update --init apps/doom
+cd GameTiger
 export PICO_SDK_PATH=/path/to/pico-sdk
-doom/build.sh
+apps/doom/build.sh
 ```
 
-The result is `build/doom.tiger`. GitHub Actions also builds it for every push to `main` and every pull request, with the latest GameTiger: download it from the artifacts of a run in the *Actions* tab. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
+The result is `apps/doom/build/doom.tiger`. For a copy of this repository elsewhere, set `GAMETIGER_PATH` to GameTiger. GitHub Actions checks that Doom builds with the latest GameTiger, for every push to `main` and every pull request. It keeps no `doom.tiger`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
 
 - `gt_lcd.c` sends the picture. Doom has 200 lines, so every fifth one is shown twice.
 - `gt_audio.c` plays the sound with the PWM, in the same way as the firmware.

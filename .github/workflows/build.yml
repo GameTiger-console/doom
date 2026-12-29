@@ -1,4 +1,4 @@
-name: Build doom.tiger
+name: Test the build
 
 on:
   push:
@@ -16,14 +16,14 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      # build.sh finds the headers of the firmware in GameTiger next to this repository
-      - uses: actions/checkout@v7
-        with:
-          path: doom
+      # As in GameTiger, which has this repository in apps/doom, with the latest firmware
       - uses: actions/checkout@v7
         with:
           repository: codetiger/GameTiger
           path: GameTiger
+      - uses: actions/checkout@v7
+        with:
+          path: GameTiger/apps/doom
       - name: Install toolchain
         run: |
           sudo apt-get update
@@ -32,10 +32,5 @@ jobs:
         run: |
           git clone --depth 1 -b "$PICO_SDK_VERSION" https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
           git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
-      - name: Build
-        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" doom/build.sh
-      - uses: actions/upload-artifact@v7
-        with:
-          name: doom.tiger
-          path: doom/build/doom.tiger
-          if-no-files-found: error
+      - name: Build doom.tiger
+        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" GameTiger/apps/doom/build.sh
