@@ -31,7 +31,7 @@ export PICO_SDK_PATH=/path/to/pico-sdk
 doom/build.sh
 ```
 
-The result is `build/doom.tiger`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
+The result is `build/doom.tiger`. GitHub Actions also builds it for every push to `main` and every pull request, with the latest GameTiger: download it from the artifacts of a run in the *Actions* tab. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
 
 - `gt_lcd.c` sends the picture. Doom has 200 lines, so every fifth one is shown twice.
 - `gt_audio.c` plays the sound with the PWM, in the same way as the firmware.
