@@ -1,8 +1,9 @@
-name: Test the build
+name: Build doom.tiger
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -34,3 +35,73 @@ jobs:
           git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
       - name: Build doom.tiger
         run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" GameTiger/apps/doom/build.sh
+      # The GPL asks for the source of what is released, so the release has all of it
+      - name: Collect doom.tiger, its source and the notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: GameTiger/apps/doom
+        env:
+          OUT: ${{ runner.temp }}/release
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          SOURCE="$OUT/doom-source"
+          mkdir -p "$SOURCE/GameTiger/firmware/boards" "$SOURCE/GameTiger/firmware/src/engine"
+          git archive --prefix=doom/ HEAD | tar -x -C "$SOURCE"
+          git -C build/rp2040-doom archive --prefix=rp2040-doom/ HEAD | tar -x -C "$SOURCE"
+          git -C build/pico-extras archive --prefix=pico-extras/ HEAD | tar -x -C "$SOURCE"
+          cp ../../LICENSE "$SOURCE/GameTiger/"
+          cp ../../firmware/boards/gametiger_rp2040.h "$SOURCE/GameTiger/firmware/boards/"
+          cp ../../firmware/src/board_config.h "$SOURCE/GameTiger/firmware/src/"
+          cp ../../firmware/src/engine/applink.h "$SOURCE/GameTiger/firmware/src/engine/"
+          tar -czf "$OUT/doom-source.tar.gz" -C "$OUT" doom-source
+          rm -rf "$SOURCE"
+          cp build/doom.tiger "$OUT/"
+
+          DOOM=$(git rev-parse HEAD)
+          GAMETIGER=$(git -C ../.. rev-parse HEAD)
+          RP2040_DOOM=$(git -C build/rp2040-doom rev-parse HEAD)
+          PICO_EXTRAS=$(git -C build/pico-extras rev-parse HEAD)
+          cat > "$OUT/notes.md" <<EOF
+          Copy \`doom.tiger\` to the folder \`apps\` on the microSD card of GameTiger, and choose *Doom* in the menu.
+
+          ## Source code
+
+          \`doom.tiger\` is under the GNU General Public License, version 2. \`doom-source.tar.gz\` has all of its source, from:
+
+          - [This repository]($REPOSITORY/tree/$DOOM), with the changes of rp2040-doom in \`rp2040-doom.patch\`
+          - [rp2040-doom](https://github.com/kilograham/rp2040-doom/tree/$RP2040_DOOM) by Graham Sanderson
+          - [pico-extras](https://github.com/raspberrypi/pico-extras/tree/$PICO_EXTRAS)
+          - Three headers of the firmware of [GameTiger](https://github.com/codetiger/GameTiger/tree/$GAMETIGER), under the MIT license
+          - [Pico SDK $PICO_SDK_VERSION](https://github.com/raspberrypi/pico-sdk/tree/$PICO_SDK_VERSION)
+
+          ## Game data
+
+          \`doom.tiger\` contains the levels, pictures and sounds of the shareware version of Doom, © 1993 id Software, in the form that comes with rp2040-doom. They are not under the GPL, but under the terms of that shareware version.
+          EOF
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish doom.tiger and its source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+              gh release create "$GITHUB_REF_NAME" --title "Doom for GameTiger $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi
+          gh release upload "$GITHUB_REF_NAME" doom.tiger doom-source.tar.gz --clobber

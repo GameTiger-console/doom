@@ -4,7 +4,7 @@ This is [rp2040-doom](https://github.com/kilograham/rp2040-doom) by Graham Sande
 
 ## Playing
 
-Copy `doom.tiger` to the folder `apps` on the microSD card, and choose *Doom* in the menu. The first start takes a while, as the console copies the file. It stays in the flash until you play a Game Boy, NES or other game from the card.
+Copy `doom.tiger` from the [latest release](https://github.com/GameTiger-console/doom/releases/latest) to the folder `apps` on the microSD card, and choose *Doom* in the menu. The first start takes a while, as the console copies the file. It stays in the flash until you play a Game Boy, NES or other game from the card.
 
 | Key | In the game | In menus |
 |---|---|---|
@@ -31,7 +31,7 @@ export PICO_SDK_PATH=/path/to/pico-sdk
 apps/doom/build.sh
 ```
 
-The result is `apps/doom/build/doom.tiger`. For a copy of this repository elsewhere, set `GAMETIGER_PATH` to GameTiger. GitHub Actions checks that Doom builds with the latest GameTiger, for every push to `main` and every pull request. It keeps no `doom.tiger`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
+The result is `apps/doom/build/doom.tiger`. For a copy of this repository elsewhere, set `GAMETIGER_PATH` to GameTiger. GitHub Actions checks that Doom builds with the latest GameTiger, for every push to `main` and every pull request. Pushing a tag such as `v1.0.0` also publishes a release with `doom.tiger`, and all of its source in `doom-source.tar.gz`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
 
 - `gt_lcd.c` sends the picture. Doom has 200 lines, so every fifth one is shown twice.
 - `gt_audio.c` plays the sound with the PWM, in the same way as the firmware.
