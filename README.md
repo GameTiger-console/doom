@@ -22,16 +22,15 @@ Saved games stay in the flash of the console, in a part that nothing else uses. 
 
 ## Building
 
-This repository is a submodule of [GameTiger](https://github.com/codetiger/GameTiger), in `apps/doom`, and you build `doom.tiger` there. The build uses three headers of the firmware: its board, `board_config.h` and `applink.h`. It needs what the firmware needs, see the [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
+Doom uses the [GameTiger SDK](https://github.com/GameTiger-console/sdk), in the submodule `sdk`: the board, the pins and `applink.h`, the linker script for the slot of the program, and `tools/pack.py`, which makes `doom.tiger` with the keys in `keys.txt`. It needs what the firmware of [GameTiger](https://github.com/codetiger/GameTiger) needs, see its [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
 
 ```sh
-git clone --recurse-submodules https://github.com/codetiger/GameTiger   # Or in a clone: git submodule update --init apps/doom
-cd GameTiger
+git clone --recurse-submodules https://github.com/GameTiger-console/doom   # Or in a clone: git submodule update --init sdk
 export PICO_SDK_PATH=/path/to/pico-sdk
-apps/doom/build.sh
+doom/build.sh
 ```
 
-The result is `apps/doom/build/doom.tiger`. For a copy of this repository elsewhere, set `GAMETIGER_PATH` to GameTiger. GitHub Actions checks that Doom builds with the latest GameTiger, for every push to `main` and every pull request. Pushing a tag such as `v1.0.0` also publishes a release with `doom.tiger`, and all of its source in `doom-source.tar.gz`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
+The result is `build/doom.tiger`. GameTiger also has this repository as its submodule `apps/doom`, where `git submodule update --init --recursive apps/doom` and `apps/doom/build.sh` do the same. GitHub Actions checks that Doom builds, for every push to `main` and every pull request. Pushing a tag such as `v1.0.0` also publishes a release with `doom.tiger`, and all of its source in `doom-source.tar.gz`. The script downloads the versions of rp2040-doom and pico-extras that belong to this port, and applies `rp2040-doom.patch`. The code for the console is in the folder `gametiger`:
 
 - `gt_lcd.c` sends the picture. Doom has 200 lines, so every fifth one is shown twice.
 - `gt_audio.c` plays the sound with the PWM, in the same way as the firmware.
@@ -43,6 +42,6 @@ How the firmware starts such a program is described in the [Developer Guide of G
 
 ## License
 
-Everything in this repository is under the GNU General Public License, version 2, see [COPYING.md](COPYING.md). It is not part of the firmware, which has another license. Who passes on `doom.tiger` also has to offer the source code: this repository and the versions that `build.sh` downloads.
+Everything in this repository is under the GNU General Public License, version 2, see [COPYING.md](COPYING.md), except the submodule `sdk`, which is MIT and has its own list of licenses. It is not part of the firmware, which has another license. Who passes on `doom.tiger` also has to offer the source code: this repository and the versions that `build.sh` downloads.
 
 `doom.tiger` contains the levels, pictures and sounds of the shareware version of Doom, © 1993 id Software, in the form that comes with rp2040-doom. They are not under the GPL, but under the terms of that shareware version.

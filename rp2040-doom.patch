@@ -36,7 +36,7 @@ index a752924..f67fa55 100644
      )
      target_link_libraries(doom_tiny PRIVATE tiny_settings)
 +    if (GAMETIGER)
-+        pico_add_linker_script_override_path(doom_tiny ${GAMETIGER}/linker)
++        pico_add_linker_script_override_path(doom_tiny ${GAMETIGER_SDK}/linker)
 +        pico_enable_stdio_uart(doom_tiny 0)
 +        pico_enable_stdio_usb(doom_tiny 0)
 +        return()
@@ -232,7 +232,7 @@ index 4c470b0..7dadc5a 100644
 -target_link_libraries(common_pico INTERFACE pico_stdlib pico_multicore pico_scanvideo_dpi)
 +if (GAMETIGER)
 +    target_sources(common_pico INTERFACE ${GAMETIGER}/gt_audio.c ${GAMETIGER}/gt_input.c ${GAMETIGER}/gt_lcd.c)
-+    target_include_directories(common_pico INTERFACE ${GAMETIGER} ${GAMETIGER_FIRMWARE}/src ${GAMETIGER_FIRMWARE}/src/engine)
++    target_include_directories(common_pico INTERFACE ${GAMETIGER} ${GAMETIGER_SDK}/src ${GAMETIGER_SDK}/src/engine)
 +    target_compile_definitions(common_pico INTERFACE GAMETIGER=1 NO_USE_UART=1)
 +    target_link_libraries(common_pico INTERFACE pico_stdlib pico_multicore hardware_dma hardware_exception hardware_interp
 +            hardware_pwm hardware_spi hardware_vreg hardware_watchdog)
