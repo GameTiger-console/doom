@@ -4,7 +4,7 @@ This is [rp2040-doom](https://github.com/kilograham/rp2040-doom) by Graham Sande
 
 ## Playing
 
-Copy `doom.tiger` from the [latest release](https://github.com/GameTiger-console/doom/releases/latest) to the folder `apps` on the microSD card, and choose *Doom* in the menu. The first start takes a while, as the console copies the file. It stays in the flash until you play a Game Boy, NES or other game from the card.
+Copy `doom.tiger` from the [latest release](https://github.com/GameTiger-console/doom/releases/latest) to the folder `apps` on the microSD card, and choose *Doom* on the home screen, where it appears with its icon. It needs a firmware newer than GameTiger v0.8.0. The first start takes a while, as the console copies the file. It stays in the flash until you play a Game Boy, NES or other game from the card.
 
 | Key | In the game | In menus |
 |---|---|---|
@@ -22,7 +22,7 @@ Saved games stay in the flash of the console, in a part that nothing else uses. 
 
 ## Building
 
-Doom uses the [GameTiger SDK](https://github.com/GameTiger-console/sdk), in the submodule `sdk`: the board, the pins and `applink.h`, the linker script for the slot of the program, and `tools/pack.py`, which makes `doom.tiger` with the keys in `keys.txt`. It needs what the firmware of [GameTiger](https://github.com/codetiger/GameTiger) needs, see its [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
+Doom uses the [GameTiger SDK](https://github.com/GameTiger-console/sdk), in the submodule `sdk`: the board, the pins and `applink.h`, the linker script for the slot of the program, and `tools/pack.py`, which makes `doom.tiger` with the entry for the home screen in `app.json`: the name, the keys and the icons in `assets`. The firmware has nothing of Doom. It needs what the firmware of [GameTiger](https://github.com/codetiger/GameTiger) needs, see its [Developer Guide](https://github.com/codetiger/GameTiger/blob/main/docs/dev_guide.md).
 
 ```sh
 git clone --recurse-submodules https://github.com/GameTiger-console/doom   # Or in a clone: git submodule update --init sdk

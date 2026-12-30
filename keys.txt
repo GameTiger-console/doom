@@ -1,8 +1,0 @@
-Arrows	Walk and turn
-A	Shoot, Enter
-B	Open doors, Back
-B + arrows	Run, step aside
-Select	Next weapon
-Select + B	Map
-Start	Menu, Save
-Hold Select	Leave the game

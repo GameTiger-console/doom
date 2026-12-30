@@ -38,4 +38,4 @@ cmake -S "$BUILD/rp2040-doom" -B "$BUILD/out" -DCMAKE_BUILD_TYPE=MinSizeRel \
     -DPICO_EXTRAS_PATH="$BUILD/pico-extras" -DGAMETIGER="$HERE/gametiger" \
     -DGAMETIGER_SDK="$SDK" -DGAMETIGER_WAD_ADDRESS=$DATA_ADDRESS $CMAKE_OPTIONS
 cmake --build "$BUILD/out" --target doom_tiny -j8
-python3 "$SDK/tools/pack.py" "$BUILD/out/src/doom_tiny.bin" "$BUILD/doom.tiger" keys.txt "$BUILD/rp2040-doom/doom1.whx" $DATA_ADDRESS
+python3 "$SDK/tools/pack.py" "$BUILD/out/src/doom_tiny.bin" "$BUILD/doom.tiger" app.json "$BUILD/rp2040-doom/doom1.whx" $DATA_ADDRESS
